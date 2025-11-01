@@ -1,5 +1,6 @@
 package udistrital.avanzada.duelomagicos.control;
 
+import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -31,27 +32,17 @@ public class ControladorVista {
      * @return Ruta absoluta del archivo seleccionado, o null si se cancela
      */
     public String solicitarArchivo() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Seleccionar archivo de propiedades");
+    JFileChooser chooser = new JFileChooser();
+    chooser.setDialogTitle("Seleccionar archivo de propiedades");
+    chooser.setFileFilter(new FileNameExtensionFilter("Archivos Properties (*.properties)", "properties"));
+    chooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
 
-        // Filtro para archivos .properties
-        FileNameExtensionFilter filter = new FileNameExtensionFilter(
-                "Archivos Properties (*.properties)", "properties"
-        );
-        chooser.setFileFilter(filter);
-
-        // Establecer directorio inicial en resources si existe
-        String userDir = System.getProperty("user.dir");
-        chooser.setCurrentDirectory(new java.io.File(userDir));
-
-        int resultado = chooser.showOpenDialog(vista);
-
-        if (resultado == JFileChooser.APPROVE_OPTION) {
-            return chooser.getSelectedFile().getAbsolutePath();
-        }
-
-        return null;
+    int resultado = chooser.showOpenDialog(vista);
+    if (resultado == JFileChooser.APPROVE_OPTION) {
+        return chooser.getSelectedFile().getAbsolutePath();
     }
+    return null;
+}
 
     /**
      * Muestra un mensaje al usuario mediante un JOptionPane

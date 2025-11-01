@@ -11,7 +11,7 @@ import udistrital.avanzada.duelomagicos.modelo.Mago;
  * Cada mago ejecuta en su propio hilo respetando los turnos.
  * 
  * @author Steban
- * @version 1.0
+ * @version 1.1
  */
 public class DueloRunnable implements Runnable {
     private final Mago magoActual;
@@ -21,10 +21,10 @@ public class DueloRunnable implements Runnable {
     private final BiConsumer<String, String> notificadorVista;
     private final Runnable actualizadorVista;
     private final Random random;
-    
+
     private static final int TIEMPO_MAX_ATURDIMIENTO = 250;
     private static final int TIEMPO_MAX_ESPERA = 500;
-    
+
     /**
      * Constructor del runnable de duelo
      * @param magoActual Mago que ejecutará este hilo
@@ -34,7 +34,7 @@ public class DueloRunnable implements Runnable {
      * @param notificadorVista Callback para notificar acciones a la vista
      * @param actualizadorVista Callback para actualizar la vista
      */
-    public DueloRunnable(Mago magoActual, Mago magoOponente, DueloMagico duelo, 
+    public DueloRunnable(Mago magoActual, Mago magoOponente, DueloMagico duelo,
                          boolean esMago1, BiConsumer<String, String> notificadorVista,
                          Runnable actualizadorVista) {
         this.magoActual = magoActual;
@@ -45,7 +45,7 @@ public class DueloRunnable implements Runnable {
         this.actualizadorVista = actualizadorVista;
         this.random = new Random();
     }
-    
+
     @Override
     public void run() {
         try {
@@ -56,33 +56,33 @@ public class DueloRunnable implements Runnable {
                 } else {
                     duelo.getCampoDuelo().esperarTurnoMago2();
                 }
-                
+
                 // Verificar si aún está activo después de esperar
                 if (!duelo.getCampoDuelo().isDueloActivo() || duelo.dueloTerminado()) {
                     break;
                 }
-                
+
                 // Si estoy aturdido, debo esperar antes de actuar
                 if (magoActual.isAturdido()) {
                     int tiempoAturdimiento = random.nextInt(TIEMPO_MAX_ATURDIMIENTO) + 1;
                     Thread.sleep(tiempoAturdimiento);
                     magoActual.setAturdido(false);
                 }
-                
+
                 // Lanzar hechizo
                 Hechizo hechizoLanzado = seleccionarHechizoAleatorio();
                 lanzarHechizo(hechizoLanzado);
-                
+
                 // Notificar a la vista
                 javax.swing.SwingUtilities.invokeLater(() -> {
                     notificadorVista.accept(magoActual.getNombre(), hechizoLanzado.getNombre());
                     actualizadorVista.run();
                 });
-                
+
                 // Esperar tiempo aleatorio después de lanzar
                 int tiempoEspera = random.nextInt(TIEMPO_MAX_ESPERA) + 1;
                 Thread.sleep(tiempoEspera);
-                
+
                 // Cambiar turno
                 duelo.getCampoDuelo().cambiarTurno();
             }
@@ -90,7 +90,7 @@ public class DueloRunnable implements Runnable {
             Thread.currentThread().interrupt();
         }
     }
-    
+
     /**
      * Selecciona un hechizo aleatorio de la lista disponible
      * @return Hechizo seleccionado
@@ -99,17 +99,14 @@ public class DueloRunnable implements Runnable {
         int indice = random.nextInt(duelo.getHechizosDisponibles().size());
         return duelo.getHechizosDisponibles().get(indice);
     }
-    
+
     /**
      * Ejecuta el lanzamiento del hechizo
      * @param hechizo Hechizo a lanzar
      */
     private void lanzarHechizo(Hechizo hechizo) {
-        // El atacante suma puntos por el hechizo lanzado
         magoActual.sumarPuntos(hechizo.getPuntos());
         magoActual.incrementarHechizos();
-        
-        // El oponente queda aturdido
         magoOponente.setAturdido(true);
     }
 }

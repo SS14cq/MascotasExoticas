@@ -1,47 +1,42 @@
 package udistrital.avanzada.duelomagicos.control;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
 import udistrital.avanzada.duelomagicos.modelo.Mago;
-import udistrital.avanzada.duelomagicos.modelo.control.ConexionPropiedades;
+import udistrital.avanzada.duelomagicos.modelo.ConexionPropiedades;
+import udistrital.avanzada.duelomagicos.vista.VistaPrincipal;
 
 /**
- * Controlador dedicado a operaciones sobre magos.
- * Gestiona la carga y administración de magos participantes.
+ * Controlador encargado de cargar y mostrar los magos desde archivo de propiedades.
+ * Se conecta con la vista para mostrar los magos participantes.
  * 
  * @author Steban
- * @version 1.0
+ * @version 1.2
  */
 public class ControladorMagos {
-    private List<Mago> magos;
-    
-    /**
-     * Constructor del controlador de magos
-     */
-    public ControladorMagos() {
-        this.magos = new ArrayList<>();
-    }
-    
-    /**
-     * Carga los magos desde un archivo de propiedades
-     * @param rutaArchivo Ruta del archivo .properties
-     * @throws IOException Si ocurre un error al leer el archivo
-     */
-    public void cargarMagos(String rutaArchivo) throws IOException {
-        magos.clear();
-        List<String[]> datosMagos = ConexionPropiedades.leerMagos(rutaArchivo);
+    private final VistaPrincipal vista;
+    private List<Mago> magosCargados;
+
+    public ControladorMagos(VistaPrincipal vista) {
+        this.vista = vista;
         
-        for (String[] datos : datosMagos) {
-            magos.add(new Mago(datos[0], datos[1]));
-        }
     }
+
     
+
+    
+    public void cargarDesdeArchivo(String rutaArchivo) throws IOException {
+    magosCargados = ConexionPropiedades.leerMagos(rutaArchivo); // ✅ Usa la ruta seleccionada
+    vista.mostrarMagos(magosCargados);
+}
+
+
     /**
-     * Obtiene la lista de magos cargados
+     * Devuelve la lista de magos cargados desde el archivo.
      * @return Lista de magos
      */
     public List<Mago> getMagos() {
-        return magos;
+        return magosCargados;
     }
 }
